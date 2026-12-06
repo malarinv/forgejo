@@ -1483,6 +1483,16 @@ func Routes() *web.Route {
 						Patch(bind(api.EditOAuth2AuthSourceOption{}), admin.EditOAuth2AuthSource)
 				})
 			})
+			m.Group("/orgs/{org}/authorized-integrations", func() {
+				m.Combo("").
+					Get(admin.ListOrgAuthorizedIntegrations).
+					Post(bind(admin.AuthorizedIntegrationOption{}), admin.CreateOrgAuthorizedIntegration)
+				m.Group("/{id}", func() {
+					m.Combo("").
+						Patch(bind(admin.AuthorizedIntegrationOption{}), admin.EditOrgAuthorizedIntegration).
+						Delete(admin.DeleteOrgAuthorizedIntegration)
+				})
+			})
 		}, tokenRequiresScopes(auth_model.AccessTokenScopeCategoryAdmin), reqToken(), reqSiteAdmin())
 
 		m.Group("/topics", func() {

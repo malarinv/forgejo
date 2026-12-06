@@ -1,5 +1,5 @@
 generatedAt: "2026-11-20T19:30:00Z"
-expected_fork_commit_count: 13
+expected_fork_commit_count: 14
 features:
   - name: "admin-auth-sources-api"
     description: "REST API for listing/reading/PATCHing OAuth2 auth sources (group_team_map, admin_group, group_claim_name, group_team_map_removal, quota maps). Consumed by Backstage repo-reconciler forgejoTeams.ts."
@@ -28,6 +28,15 @@ features:
       - "modules/webhook/type.go"
     protecting_tests:
       - "modules/webhook/event_test.go"
+  - name: "admin-authorized-integrations-api"
+    description: "Global-admin REST API at /api/v1/admin/orgs/{org}/authorized-integrations for managing org-level Forgejo Actions (Local) Authorized Integrations."
+    owned_paths:
+      - "routers/api/v1/admin/authorized_integrations.go"
+      - "routers/api/v1/admin/authorized_integrations_test.go"
+      - "routers/api/v1/api.go"
+    protecting_tests:
+      - "routers/api/v1/admin/authorized_integrations_test.go"
+    status: active
     status: active
   - name: "cross-org-team-whitelist"
     description: "Support cross-organization team resolution (<org>/<team> and fallback) in branch and tag protection whitelists, plus faithful team reporting in API converters."
