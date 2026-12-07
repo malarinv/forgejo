@@ -1,6 +1,10 @@
-{{template "user/settings/layout_head" (dict "ctxData" . "pageClass" "user settings applications")}}
-
-<div class="user-setting-content">
+{{if .IsOrgAuthorizedIntegrations}}
+	{{template "org/settings/layout_head" (dict "ctxData" . "pageClass" "organization settings applications")}}
+	<div class="org-setting-content">
+{{else}}
+	{{template "user/settings/layout_head" (dict "ctxData" . "pageClass" "user settings applications")}}
+	<div class="user-setting-content">
+{{end}}
 	<h4 class="ui top attached header">
 		{{ctx.Locale.Tr "settings.manage_authorized_integrations"}}
 		<div class="ui right">
@@ -35,7 +39,7 @@
 						</div>
 					</div>
 					<div class="flex-item-trailing">
-						<a class="ui primary tiny button" href="{{AppSubUrl}}/user/settings/authorized-integrations/{{.UI}}/{{.ID}}">
+						<a class="ui primary tiny button" href="{{$.AuthorizedIntegrationLink}}/{{.UI}}/{{.ID}}">
 							{{svg "octicon-pencil" 16 "tw-mr-1"}}
 							{{ctx.Locale.Tr "settings.authorized_integration.edit"}}
 						</a>
@@ -69,4 +73,8 @@
 	{{template "base/modal_actions_confirm"}}
 </div>
 
-{{template "user/settings/layout_footer" .}}
+{{if .IsOrgAuthorizedIntegrations}}
+	{{template "org/settings/layout_footer" .}}
+{{else}}
+	{{template "user/settings/layout_footer" .}}
+{{end}}

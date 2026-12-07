@@ -80,6 +80,10 @@ func (actionsLocalUI) populateTemplateContext(ctx *context.Context) {
 			page = form.ActionPage
 		}
 		pageSize := 10
+		sourceOwnerID := ctx.Doer.ID
+		if ctx.Org != nil && ctx.Org.Organization != nil {
+			sourceOwnerID = 0
+		}
 		repoSearch := &repo_model.SearchRepoOptions{
 			Actor:       ctx.Doer,
 			Keyword:     repoSearchText,
@@ -87,10 +91,8 @@ func (actionsLocalUI) populateTemplateContext(ctx *context.Context) {
 			Archived:    optional.Some(false),
 			EnabledUnit: optional.Some(unit.TypeActions),
 
-			// Restrict repositories to those owned by, or collaborated with, by the user.  Repo-specific access tokens
-			// could theoretically be created on any public repository as well, but there wouldn't be much point to that and
-			// it would really balloon the search results to an impractical number of repos.
-			OwnerID: ctx.Doer.ID,
+			// Restrict repositories to those owned by, or collaborated with, by the user (or any accessible repo when configuring an org integration).
+			OwnerID: sourceOwnerID,
 
 			ListOptions: db.ListOptions{
 				Page:     page,

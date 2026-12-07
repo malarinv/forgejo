@@ -1,5 +1,5 @@
 generatedAt: "2026-11-20T19:30:00Z"
-expected_fork_commit_count: 15
+expected_fork_commit_count: 16
 features:
   - name: "admin-auth-sources-api"
     description: "REST API for listing/reading/PATCHing OAuth2 auth sources (group_team_map, admin_group, group_claim_name, group_team_map_removal, quota maps). Consumed by Backstage repo-reconciler forgejoTeams.ts."
@@ -37,6 +37,20 @@ features:
     protecting_tests:
       - "routers/api/v1/admin/authorized_integrations_test.go"
     status: active
+  - name: "org-authorized-integrations-ui"
+    description: "Mount Authorized Integrations settings UI under /org/{org}/settings/authorized-integrations and scope list/create/edit/delete to the organization."
+    owned_paths:
+      - "routers/web/user/setting/authorized_integrations.go"
+      - "routers/web/user/setting/authorized_integrations_actions_local.go"
+      - "routers/web/user/setting/authorized_integrations_org_test.go"
+      - "routers/web/web.go"
+      - "templates/org/settings/navbar.tmpl"
+      - "templates/user/settings/authorized_integrations.tmpl"
+      - "templates/user/settings/authorized_integrations/link_menu.tmpl"
+      - "templates/user/settings/authorized_integrations/view_head.tmpl"
+      - "templates/user/settings/authorized_integrations/view_footer.tmpl"
+    protecting_tests:
+      - "routers/web/user/setting/authorized_integrations_org_test.go"
     status: active
   - name: "cross-org-team-whitelist"
     description: "Support cross-organization team resolution (<org>/<team> and fallback) in branch and tag protection whitelists, plus faithful team reporting in API converters."
@@ -93,6 +107,18 @@ owned_symbols:
       - name: "case HookEventPackage"
         location: "modules/webhook/type.go, Event() switch (immediately after case HookEventRelease)"
         description: "Two-line case mapping HookEventPackage to the 'package' event header"
+  - file: "routers/web/web.go"
+    feature: "org-authorized-integrations-ui"
+    symbols:
+      - name: "m.Group(\"/authorized-integrations\", ...)"
+        location: "routers/web/web.go, /org/{org}/settings group (after /applications)"
+        description: "Mount authorized integrations settings routes under /org/{org}/settings"
+  - file: "templates/org/settings/navbar.tmpl"
+    feature: "org-authorized-integrations-ui"
+    symbols:
+      - name: "settings.authorized_integrations"
+        location: "templates/org/settings/navbar.tmpl, after settings.applications"
+        description: "Org settings sidebar tab for Authorized Integrations"
 harness:
   version: 1
   fork:
@@ -159,5 +185,5 @@ knowledge: |
     converter addition, or the API returns zeroed values (silent data bug, not a compile error).
 post_sync_knowledge: |
   - Verify the binary version string: Dockerfile.custom bakes RELEASE_VERSION into the version
-    output via FORGEJO_VERSION; `gitea --version` must print `17.0.1-fork`, not a git-describe
+    output via FORGEJO_VERSION; `gitea --version` must print `17.0.2-fork`, not a git-describe
     hash, or the GHA shallow-clone override regressed.

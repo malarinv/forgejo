@@ -1,6 +1,10 @@
-{{template "user/settings/layout_head" (dict "ctxData" . "pageClass" "user settings applications authorized-integrations")}}
-
-<div class="user-setting-content">
+{{if .IsOrgAuthorizedIntegrations}}
+	{{template "org/settings/layout_head" (dict "ctxData" . "pageClass" "organization settings applications authorized-integrations")}}
+	<div class="org-setting-content">
+{{else}}
+	{{template "user/settings/layout_head" (dict "ctxData" . "pageClass" "user settings applications authorized-integrations")}}
+	<div class="user-setting-content">
+{{end}}
 	<form id="scoped-access-form" class="ui form" action="{{.Link}}" method="post">
 
 		<h4 class="ui top attached header">

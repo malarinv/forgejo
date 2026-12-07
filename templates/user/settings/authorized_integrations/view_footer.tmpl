@@ -183,4 +183,8 @@
 	</form>
 </div>
 
-{{template "user/settings/layout_footer" .}}
+{{if .IsOrgAuthorizedIntegrations}}
+	{{template "org/settings/layout_footer" .}}
+{{else}}
+	{{template "user/settings/layout_footer" .}}
+{{end}}

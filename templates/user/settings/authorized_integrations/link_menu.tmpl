@@ -1,6 +1,6 @@
 <div class="menu">
 	{{range .UIs}}
-		<a class="item" href="./authorized-integrations/{{.UIIdentifier}}/new">
+		<a class="item" href="{{$.AuthorizedIntegrationLink}}/{{.UIIdentifier}}/new">
 			{{.Icon 20}}
 			{{.Label ctx}}
 		</a>

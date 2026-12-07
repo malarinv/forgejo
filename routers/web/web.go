@@ -1122,6 +1122,18 @@ func registerRoutes(m *web.Route) {
 						m.Post("/delete", org.DeleteOAuth2Application)
 					})
 				}, oauth2Enabled)
+				m.Group("/authorized-integrations", func() {
+					m.Group("/{ui}", func() {
+						m.Combo("/new").
+							Get(user_setting.NewAuthorizedIntegration).
+							Post(user_setting.NewAuthorizedIntegrationPost)
+						m.Combo("/{id}").
+							Get(user_setting.EditAuthorizedIntegration).
+							Post(user_setting.EditAuthorizedIntegrationPost)
+					}, user_setting.BindAuthorizedIntegrationUI, user_setting.DynamicBindAuthorizedIntegrationForm)
+					m.Post("/delete", user_setting.DeleteAuthorizedIntegration)
+					m.Get("", user_setting.ListAuthorizedIntegrations)
+				})
 
 				m.Group("/hooks", func() {
 					m.Get("", org.Webhooks)

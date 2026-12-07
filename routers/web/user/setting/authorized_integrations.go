@@ -13,6 +13,7 @@ import (
 	auth_model "forgejo.org/models/auth"
 	"forgejo.org/models/db"
 	repo_model "forgejo.org/models/repo"
+	user_model "forgejo.org/models/user"
 	"forgejo.org/modules/base"
 	"forgejo.org/modules/log"
 	"forgejo.org/modules/optional"
@@ -112,12 +113,33 @@ func DynamicBindAuthorizedIntegrationForm(ctx *context.Context) {
 	web.SetForm(data, formObj)
 }
 
-func ListAuthorizedIntegrations(ctx *context.Context) {
+func authorizedIntegrationOwner(ctx *context.Context) *user_model.User {
+	if ctx.Org != nil && ctx.Org.Organization != nil {
+		return ctx.Org.Organization.AsUser()
+	}
+	return ctx.Doer
+}
+
+func authorizedIntegrationLinkPrefix(ctx *context.Context) string {
+	if ctx.Org != nil && ctx.Org.Organization != nil {
+		return ctx.Org.OrgLink + "/settings/authorized-integrations"
+	}
+	return setting.AppSubURL + "/user/settings/authorized-integrations"
+}
+
+func setAuthorizedIntegrationContextData(ctx *context.Context) {
 	ctx.Data["Title"] = ctx.Tr("settings.authorized_integrations")
 	ctx.Data["PageIsSettingsAuthorizedIntegrations"] = true
+	ctx.Data["IsOrgAuthorizedIntegrations"] = ctx.Org != nil && ctx.Org.Organization != nil
+	ctx.Data["AuthorizedIntegrationLink"] = authorizedIntegrationLinkPrefix(ctx)
+}
+
+func ListAuthorizedIntegrations(ctx *context.Context) {
+	setAuthorizedIntegrationContextData(ctx)
+	owner := authorizedIntegrationOwner(ctx)
 
 	ais, err := db.Find[auth_model.AuthorizedIntegration](ctx,
-		auth_model.ListAuthorizedIntegrationOptions{UserID: optional.Some(ctx.Doer.ID)})
+		auth_model.ListAuthorizedIntegrationOptions{UserID: optional.Some(owner.ID)})
 	if err != nil {
 		ctx.ServerError("ListAuthorizedIntegrations", err)
 		return
@@ -137,7 +159,8 @@ func getAuthorizedIntegration(ctx *context.Context) *auth_model.AuthorizedIntegr
 	}
 
 	aiID := ctx.ParamsInt64("id")
-	ai, err := auth_model.GetAuthorizedIntegrationByUI(ctx, ctx.Doer.ID, aiUI, aiID)
+	owner := authorizedIntegrationOwner(ctx)
+	ai, err := auth_model.GetAuthorizedIntegrationByUI(ctx, owner.ID, aiUI, aiID)
 	if errors.Is(err, util.ErrNotExist) {
 		ctx.NotFound("GetAuthorizedIntegrationByUI", err)
 		return nil
@@ -207,7 +230,7 @@ func EditAuthorizedIntegrationPost(ctx *context.Context) {
 		return
 	}
 
-	ctx.Redirect(setting.AppSubURL + "/user/settings/authorized-integrations")
+	ctx.Redirect(authorizedIntegrationLinkPrefix(ctx))
 }
 
 func NewAuthorizedIntegration(ctx *context.Context) {
@@ -227,8 +250,9 @@ func NewAuthorizedIntegrationPost(ctx *context.Context) {
 	ctx.Data["Form"] = form // make form available for template render on any error
 	ctx.Data["IsNew"] = true
 
+	owner := authorizedIntegrationOwner(ctx)
 	ai := &auth_model.AuthorizedIntegration{
-		UserID: ctx.Doer.ID,
+		UserID: owner.ID,
 		UI:     authorizedIntegrationUI(ctx).UIIdentifier(),
 	}
 
@@ -252,7 +276,7 @@ func NewAuthorizedIntegrationPost(ctx *context.Context) {
 	}
 
 	ctx.Flash.Success(ctx.Tr("settings.authorized_integration.create_success", ai.Name))
-	ctx.Redirect(setting.AppSubURL + fmt.Sprintf("/user/settings/authorized-integrations/%s/%d", authorizedIntegrationUI(ctx).UIIdentifier(), ai.ID))
+	ctx.Redirect(fmt.Sprintf("%s/%s/%d", authorizedIntegrationLinkPrefix(ctx), authorizedIntegrationUI(ctx).UIIdentifier(), ai.ID))
 }
 
 func editAuthorizedIntegrationErrorHandler(ctx *context.Context, err error) {
@@ -315,8 +339,7 @@ func editAuthorizedIntegrationErrorHandler(ctx *context.Context, err error) {
 }
 
 func EditAuthorizedIntegrationRenderCommon(ctx *context.Context) {
-	ctx.Data["Title"] = ctx.Tr("settings.authorized_integrations")
-	ctx.Data["PageIsSettingsAuthorizedIntegrations"] = true
+	setAuthorizedIntegrationContextData(ctx)
 
 	categories := []string{
 		"activitypub",
@@ -387,7 +410,7 @@ func repoMultiSelect(ctx *context.Context) {
 		// Restrict repositories to those owned by, or collaborated with, by the user.  Repo-specific access tokens
 		// could theoretically be created on any public repository as well, but there wouldn't be much point to that and
 		// it would really balloon the search results to an impractical number of repos.
-		OwnerID: ctx.Doer.ID,
+		OwnerID: authorizedIntegrationOwner(ctx).ID,
 
 		ListOptions: db.ListOptions{
 			Page:     page,
@@ -416,10 +439,11 @@ func repoMultiSelect(ctx *context.Context) {
 }
 
 func DeleteAuthorizedIntegration(ctx *context.Context) {
-	if err := auth_model.DeleteAuthorizedIntegrationByID(ctx, ctx.FormInt64("id"), ctx.Doer.ID); err != nil {
+	owner := authorizedIntegrationOwner(ctx)
+	if err := auth_model.DeleteAuthorizedIntegrationByID(ctx, ctx.FormInt64("id"), owner.ID); err != nil {
 		ctx.Flash.Error("DeleteAuthorizedIntegrationByID: " + err.Error())
 	} else {
 		ctx.Flash.Success(ctx.Tr("settings.authorized_integration.deleted"))
 	}
-	ctx.JSONRedirect(setting.AppSubURL + "/user/settings/authorized-integrations")
+	ctx.JSONRedirect(authorizedIntegrationLinkPrefix(ctx))
 }
