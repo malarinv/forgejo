@@ -230,7 +230,7 @@ func EditOrgAuthorizedIntegration(ctx *context.APIContext) {
 	if !ok {
 		return
 	}
-	id := ctx.ParamsInt64("id")
+	id := ctx.ParamsInt64(":id")
 	ai, err := auth.GetAuthorizedIntegrationByUI(ctx, org.ID, auth.AuthorizedIntegrationUIForgejoActionsLocal, id)
 	if err != nil {
 		if errors.Is(err, util.ErrNotExist) {
@@ -288,7 +288,7 @@ func DeleteOrgAuthorizedIntegration(ctx *context.APIContext) {
 	if !ok {
 		return
 	}
-	id := ctx.ParamsInt64("id")
+	id := ctx.ParamsInt64(":id")
 	if err := auth.DeleteAuthorizedIntegrationByID(ctx, id, org.ID); err != nil {
 		if errors.Is(err, util.ErrNotExist) {
 			ctx.NotFound()
