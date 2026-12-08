@@ -73,6 +73,11 @@ func BuiltinApplications() map[string]*BuiltinOAuth2Application {
 		DisplayName:  "tea",
 		RedirectURIs: []string{"http://127.0.0.1", "https://127.0.0.1"},
 	}
+	m["7c130eca-8d42-48d1-ad4e-c91af82e9711"] = &BuiltinOAuth2Application{
+		ConfigName:   "forgejo-cli",
+		DisplayName:  "Forgejo CLI (fj)",
+		RedirectURIs: []string{"http://127.0.0.1", "http://127.0.0.1:26218/"},
+	}
 	return m
 }
 

@@ -1,5 +1,5 @@
 generatedAt: "2026-11-20T19:30:00Z"
-expected_fork_commit_count: 16
+expected_fork_commit_count: 17
 features:
   - name: "admin-auth-sources-api"
     description: "REST API for listing/reading/PATCHing OAuth2 auth sources (group_team_map, admin_group, group_claim_name, group_team_map_removal, quota maps). Consumed by Backstage repo-reconciler forgejoTeams.ts."
@@ -70,6 +70,16 @@ features:
       - ".github/workflows/build.yaml"
       - "mise.toml"
     coverage_exempt: "Build wiring; verified by the produced image and the cluster smoke checks, not unit tests."
+    status: active
+  - name: "forgejo-cli-oauth-client"
+    description: "Pre-register the public OAuth2 application for Forgejo CLI (fj) under the fixed client id 7c130eca-8d42-48d1-ad4e-c91af82e9711, so fj's browser login and refresh flows work against every instance of this fork without per-instance client registration."
+    owned_paths:
+      - "models/auth/oauth2.go"
+      - "models/auth/oauth2_test.go"
+      - "modules/setting/oauth2.go"
+      - "custom/conf/app.example.ini"
+    protecting_tests:
+      - "models/auth/oauth2_test.go"
     status: active
 divergences: []
 removals: []
