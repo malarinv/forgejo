@@ -1407,6 +1407,16 @@ func Routes() *web.Route {
 							Post(bind(api.CreateAccessTokenOption{}), admin.CreateUserAccessToken)
 						m.Combo("/{id}").Delete(admin.DeleteUserAccessToken)
 					})
+					m.Group("/authorized-integrations", func() {
+						m.Combo("").
+							Get(admin.ListUserAuthorizedIntegrations).
+							Post(bind(admin.AuthorizedIntegrationOption{}), admin.CreateUserAuthorizedIntegration)
+						m.Group("/{id}", func() {
+							m.Combo("").
+								Patch(bind(admin.AuthorizedIntegrationOption{}), admin.EditUserAuthorizedIntegration).
+								Delete(admin.DeleteUserAuthorizedIntegration)
+						})
+					})
 					if setting.Quota.Enabled {
 						m.Group("/quota", func() {
 							m.Get("", admin.GetUserQuota)
