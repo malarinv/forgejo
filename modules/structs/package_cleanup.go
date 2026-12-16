@@ -17,6 +17,9 @@ type PackageCleanupRule struct {
 	RemoveDays    int    `json:"remove_days"`
 	RemovePattern string `json:"remove_pattern"`
 	MatchFullName bool   `json:"match_full_name"`
+	// ReconciledBy marks rules owned by an external reconciler (for example
+	// Backstage). Rules with an empty value are managed manually.
+	ReconciledBy string `json:"reconciled_by"`
 	// v17 model fields, round-tripped by the fork's converter.
 	KeepLastDownloadDays   int `json:"keep_last_download_days"`
 	RemoveLastDownloadDays int `json:"remove_last_download_days"`
@@ -35,6 +38,8 @@ type CreatePackageCleanupRuleOption struct {
 	RemoveDays    int    `json:"remove_days"`
 	RemovePattern string `json:"remove_pattern"`
 	MatchFullName bool   `json:"match_full_name"`
+	// ReconciledBy marks the rule as owned by an external reconciler.
+	ReconciledBy string `json:"reconciled_by"`
 	// v17 model fields, round-tripped by the fork's converter.
 	KeepLastDownloadDays   int `json:"keep_last_download_days"`
 	RemoveLastDownloadDays int `json:"remove_last_download_days"`
@@ -48,6 +53,8 @@ type EditPackageCleanupRuleOption struct {
 	RemoveDays    *int    `json:"remove_days"`
 	RemovePattern *string `json:"remove_pattern"`
 	MatchFullName *bool   `json:"match_full_name"`
+	// ReconciledBy marks the rule as owned by an external reconciler.
+	ReconciledBy *string `json:"reconciled_by"`
 	// v17 model fields, round-tripped by the fork's converter.
 	KeepLastDownloadDays   *int `json:"keep_last_download_days"`
 	RemoveLastDownloadDays *int `json:"remove_last_download_days"`

@@ -63,6 +63,7 @@ func ToPackageCleanupRule(pcr *packages.PackageCleanupRule) *api.PackageCleanupR
 		RemoveDays:             pcr.RemoveDays,
 		RemovePattern:          pcr.RemovePattern,
 		MatchFullName:          pcr.MatchFullName,
+		ReconciledBy:           pcr.ReconciledBy,
 		KeepLastDownloadDays:   pcr.KeepLastDownloadDays,
 		RemoveLastDownloadDays: pcr.RemoveLastDownloadDays,
 		CreatedAt:              pcr.CreatedUnix.AsTime(),

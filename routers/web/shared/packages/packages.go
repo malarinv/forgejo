@@ -119,15 +119,6 @@ func performRuleEditPost(ctx *context.Context, owner *user_model.User, pcr *pack
 	} else {
 		pcr.Type = packages_model.Type(form.Type)
 
-		if has, err := packages_model.HasOwnerCleanupRuleForPackageType(ctx, owner.ID, pcr.Type); err != nil {
-			ctx.ServerError("HasOwnerCleanupRuleForPackageType", err)
-			return
-		} else if has {
-			ctx.Data["Err_Type"] = true
-			ctx.HTML(http.StatusOK, template)
-			return
-		}
-
 		var err error
 		if pcr, err = packages_model.InsertCleanupRule(ctx, pcr); err != nil {
 			ctx.ServerError("InsertCleanupRule", err)
