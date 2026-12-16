@@ -73,8 +73,6 @@ func CreateCleanupRule(ctx *context.APIContext) {
 	//     "$ref": "#/responses/PackageCleanupRule"
 	//   "400":
 	//     "$ref": "#/responses/error"
-	//   "409":
-	//     "$ref": "#/responses/error"
 
 	form := web.GetForm(ctx).(*api.CreatePackageCleanupRuleOption)
 	pType := packages_model.Type(form.Type)
@@ -106,17 +104,6 @@ func CreateCleanupRule(ctx *context.APIContext) {
 		}
 	}
 
-	// Check if rule already exists for this package type
-	has, err := packages_model.HasOwnerCleanupRuleForPackageType(ctx, ctx.Package().Owner.ID, pType)
-	if err != nil {
-		ctx.Error(http.StatusInternalServerError, "HasOwnerCleanupRuleForPackageType", err)
-		return
-	}
-	if has {
-		ctx.Error(http.StatusConflict, "CleanupRuleExists", fmt.Sprintf("cleanup rule for type %s already exists", form.Type))
-		return
-	}
-
 	pcr := &packages_model.PackageCleanupRule{
 		Enabled:                form.Enabled,
 		OwnerID:                ctx.Package().Owner.ID,
@@ -126,11 +113,12 @@ func CreateCleanupRule(ctx *context.APIContext) {
 		RemoveDays:             form.RemoveDays,
 		RemovePattern:          form.RemovePattern,
 		MatchFullName:          form.MatchFullName,
+		ReconciledBy:           form.ReconciledBy,
 		KeepLastDownloadDays:   form.KeepLastDownloadDays,
 		RemoveLastDownloadDays: form.RemoveLastDownloadDays,
 	}
 
-	pcr, err = packages_model.InsertCleanupRule(ctx, pcr)
+	pcr, err := packages_model.InsertCleanupRule(ctx, pcr)
 	if err != nil {
 		ctx.Error(http.StatusInternalServerError, "InsertCleanupRule", err)
 		return
@@ -241,6 +229,9 @@ func EditCleanupRule(ctx *context.APIContext) {
 	}
 	if form.MatchFullName != nil {
 		pcr.MatchFullName = *form.MatchFullName
+	}
+	if form.ReconciledBy != nil {
+		pcr.ReconciledBy = *form.ReconciledBy
 	}
 	if form.KeepLastDownloadDays != nil {
 		pcr.KeepLastDownloadDays = *form.KeepLastDownloadDays

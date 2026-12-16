@@ -52,6 +52,28 @@ func TestPackageCleanupRuleCRUD(t *testing.T) {
 	assert.True(t, got.KeepPatternMatcher.MatchString("Development"))
 	assert.False(t, got.KeepPatternMatcher.MatchString("v1.2.3"))
 
+	// Multiple rules per owner+type (fork change): a second rule for the same
+	// owner and type must coexist with the first.
+	second := &PackageCleanupRule{
+		Enabled:       true,
+		OwnerID:       1,
+		Type:          "container",
+		KeepCount:     2,
+		RemoveDays:    2,
+		RemovePattern: "backstage/.*",
+		MatchFullName: true,
+		ReconciledBy:  "backstage-repo-reconciler",
+	}
+	createdSecond, err := InsertCleanupRule(t.Context(), second)
+	require.NoError(t, err)
+	require.NotNil(t, createdSecond)
+	assert.NotEqual(t, created.ID, createdSecond.ID)
+
+	secondGot, err := GetCleanupRuleByID(t.Context(), createdSecond.ID)
+	require.NoError(t, err)
+	assert.Equal(t, "backstage-repo-reconciler", secondGot.ReconciledBy)
+	assert.True(t, secondGot.MatchFullName)
+
 	// Update
 	got.KeepCount = 10
 	got.Enabled = false
@@ -71,6 +93,7 @@ func TestPackageCleanupRuleCRUD(t *testing.T) {
 	assert.Equal(t, 10, found.KeepCount)
 
 	// Delete
+	require.NoError(t, DeleteCleanupRuleByID(t.Context(), createdSecond.ID))
 	require.NoError(t, DeleteCleanupRuleByID(t.Context(), created.ID))
 	_, err = GetCleanupRuleByID(t.Context(), created.ID)
 	assert.Error(t, err, "deleted rule should no longer be found")
