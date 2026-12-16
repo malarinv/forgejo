@@ -399,6 +399,11 @@ func reqOrgOwnership() func(ctx *context.APIContext) {
 	return checkPermission(apiv1_permissions.ReqOrgOwnership)
 }
 
+// reqOrgAdmin user should be an organization owner, an admin team member, or a site admin
+func reqOrgAdmin() func(ctx *context.APIContext) {
+	return checkPermission(apiv1_permissions.ReqOrgAdmin)
+}
+
 // reqTeamMembership user should be an team member, or a site admin
 func reqTeamMembership() func(ctx *context.APIContext) {
 	return checkPermission(apiv1_permissions.ReqTeamMembership)
@@ -541,7 +546,12 @@ func Routes() *web.Route {
 		m *web.Route,
 		reqChecker func(ctx *context.APIContext),
 		act actions.API,
+		reqRunnerCheckers ...func(ctx *context.APIContext),
 	) {
+		reqRunnerChecker := reqChecker
+		if len(reqRunnerCheckers) > 0 && reqRunnerCheckers[0] != nil {
+			reqRunnerChecker = reqRunnerCheckers[0]
+		}
 		m.Group("/actions", func() {
 			m.Group("/secrets", func() {
 				m.Get("", reqToken(), reqChecker, act.ListActionsSecrets)
@@ -561,12 +571,12 @@ func Routes() *web.Route {
 
 			m.Group("/runners", func() {
 				m.Combo("").
-					Get(reqToken(), reqChecker, act.ListRunners).
-					Post(reqToken(), reqChecker, bind(api.RegisterRunnerOptions{}), act.RegisterRunner)
-				m.Get("/registration-token", reqToken(), reqChecker, act.GetRegistrationToken)
-				m.Get("/{runner_id}", reqToken(), reqChecker, act.GetRunner)
-				m.Delete("/{runner_id}", reqToken(), reqChecker, act.DeleteRunner)
-				m.Get("/jobs", reqToken(), reqChecker, act.SearchActionRunJobs)
+					Get(reqToken(), reqRunnerChecker, act.ListRunners).
+					Post(reqToken(), reqRunnerChecker, bind(api.RegisterRunnerOptions{}), act.RegisterRunner)
+				m.Get("/registration-token", reqToken(), reqRunnerChecker, act.GetRegistrationToken)
+				m.Get("/{runner_id}", reqToken(), reqRunnerChecker, act.GetRunner)
+				m.Delete("/{runner_id}", reqToken(), reqRunnerChecker, act.DeleteRunner)
+				m.Get("/jobs", reqToken(), reqRunnerChecker, act.SearchActionRunJobs)
 			})
 		})
 	}
@@ -1308,6 +1318,7 @@ func Routes() *web.Route {
 				m,
 				reqOrgOwnership(),
 				org.NewAction(),
+				reqOrgAdmin(),
 			)
 			m.Group("/public_members", func() {
 				m.Get("", org.ListPublicMembers)
