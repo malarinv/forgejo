@@ -58,6 +58,12 @@ func packageAssignment(ctx *packageAssignmentCtx, errCb func(int, string, any)) 
 	pkg := &Package{
 		Owner: ctx.ContextUser,
 	}
+	if pkg.Owner == nil {
+		// The owner param did not resolve to a user or organization; the
+		// package lookups below dereference Owner.ID.
+		errCb(http.StatusNotFound, "owner not found", fmt.Errorf("package owner %q not found", ctx.Params("owner")))
+		return pkg
+	}
 	var err error
 	pkg.AccessMode, err = packages_service.DeterminePackageAccessMode(ctx.Base, pkg.Owner, ctx.Doer)
 	if err != nil {
