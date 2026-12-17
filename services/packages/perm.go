@@ -16,6 +16,13 @@ import (
 )
 
 func DeterminePackageAccessMode(ctx context.Context, owner, doer *user_model.User) (perm.AccessMode, error) {
+	// An unresolvable owner (a container request for a user that does not
+	// exist, or a route whose owner param did not bind) must not panic in
+	// owner.IsOrganization below: no owner means no package to grant.
+	if owner == nil {
+		return perm.AccessModeNone, nil
+	}
+
 	if setting.Service.RequireSignInView && (doer == nil || doer.IsGhost()) {
 		return perm.AccessModeNone, nil
 	}
