@@ -1,5 +1,5 @@
 generatedAt: "2026-11-20T19:30:00Z"
-expected_fork_commit_count: 17
+expected_fork_commit_count: 16
 features:
   - name: "admin-auth-sources-api"
     description: "REST API for listing/reading/PATCHing OAuth2 auth sources (group_team_map, admin_group, group_claim_name, group_team_map_removal, quota maps). Consumed by Backstage repo-reconciler forgejoTeams.ts."
@@ -80,6 +80,15 @@ features:
       - "custom/conf/app.example.ini"
     protecting_tests:
       - "models/auth/oauth2_test.go"
+    status: active
+  - name: "runner-jobs-list-batching"
+    description: "Batch the run/repository loads in the runner jobs list API and count the job index in ActionRunJob.HTMLURL, so the KEDA Forgejo scaler poll stays cheap."
+    owned_paths:
+      - "routers/api/v1/shared/runners.go"
+      - "models/actions/run_job.go"
+    protecting_tests:
+      - "tests/integration/api_admin_actions_test.go"
+      - "models/actions/run_job_test.go"
     status: active
 divergences: []
 removals: []

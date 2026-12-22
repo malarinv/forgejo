@@ -172,8 +172,12 @@ These are forgejo-fork-owned files. Conflicts here prefer ours unless upstream's
 | admin-auth-sources-api | `modules/structs/auth_source.go`, `routers/api/v1/admin/auth_source.go`, `routers/api/v1/api.go`, `services/convert/auth_source.go`, `tests/integration/api_admin_auth_source_test.go` |
 | package-cleanup-rules-api | `modules/structs/package_cleanup.go`, `routers/api/v1/api.go`, `routers/api/v1/packages/cleanup_rule.go`, `services/convert/package.go` |
 | webhook-package-event-header | `modules/webhook/type.go` |
+| admin-authorized-integrations-api | `routers/api/v1/admin/authorized_integrations.go`, `routers/api/v1/admin/authorized_integrations_test.go`, `routers/api/v1/api.go` |
+| org-authorized-integrations-ui | `routers/web/user/setting/authorized_integrations.go`, `routers/web/user/setting/authorized_integrations_actions_local.go`, `routers/web/user/setting/authorized_integrations_org_test.go`, `routers/web/web.go`, `templates/org/settings/navbar.tmpl`, `templates/user/settings/authorized_integrations.tmpl`, `templates/user/settings/authorized_integrations/link_menu.tmpl`, `templates/user/settings/authorized_integrations/view_head.tmpl`, `templates/user/settings/authorized_integrations/view_footer.tmpl` |
 | cross-org-team-whitelist | `models/organization/team.go`, `models/organization/team_test.go`, `routers/api/v1/repo/branch.go`, `routers/api/v1/repo/tag.go`, `services/convert/convert.go` |
 | fork-build | `Dockerfile.custom`, `.github/workflows/build.yaml`, `mise.toml` |
+| forgejo-cli-oauth-client | `models/auth/oauth2.go`, `models/auth/oauth2_test.go`, `modules/setting/oauth2.go`, `custom/conf/app.example.ini` |
+| runner-jobs-list-batching | `routers/api/v1/shared/runners.go`, `models/actions/run_job.go` |
 
 > **Note:** The § Owned Symbols table below is generally more current than this § Feature Stack, because new shared-file symbols are registered immediately while high-level feature rows may lag. After any feature merge, audit both tables.
 
@@ -213,6 +217,18 @@ owns inside shared files.
 | Feature | Symbol | Location | Description |
 |---------|--------|----------|-------------|
 | case HookEventPackage | modules/webhook/type.go, Event() switch (immediately after case HookEventRelease) | Two-line case mapping HookEventPackage to the 'package' event header |
+
+### web.go (routers/web/web.go)
+
+| Feature | Symbol | Location | Description |
+|---------|--------|----------|-------------|
+| m.Group("/authorized-integrations", ...) | routers/web/web.go, /org/{org}/settings group (after /applications) | Mount authorized integrations settings routes under /org/{org}/settings |
+
+### navbar.tmpl (templates/org/settings/navbar.tmpl)
+
+| Feature | Symbol | Location | Description |
+|---------|--------|----------|-------------|
+| settings.authorized_integrations | templates/org/settings/navbar.tmpl, after settings.applications | Org settings sidebar tab for Authorized Integrations |
 
 ## Upstream Divergences (take upstream)
 
@@ -303,7 +319,7 @@ Once all conflicts are resolved:
   stopped running.
 
 - Verify the binary version string: Dockerfile.custom bakes RELEASE_VERSION into the version
-  output via FORGEJO_VERSION; `gitea --version` must print `17.0.1-fork`, not a git-describe
+  output via FORGEJO_VERSION; `gitea --version` must print `17.0.2-fork`, not a git-describe
   hash, or the GHA shallow-clone override regressed.
 
 - **Update .forklift/README.md § Last Sync Point.**
