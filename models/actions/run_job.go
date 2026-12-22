@@ -82,19 +82,14 @@ func (job *ActionRunJob) HTMLURL(ctx context.Context) (string, error) {
 
 	// Find the "index" of the currently selected job... kinda ugly that the URL uses the index rather than some other
 	// unique identifier of the job which could actually be stored upon it.  But hard to change that now.
-	allJobs, err := GetRunJobsByRunID(ctx, job.RunID)
+	// Jobs of a run are ordered by id, so the index is the number of jobs of the run with a smaller id. Counting
+	// avoids loading every job of the run (and its full payload columns) just to compute a position.
+	jobIndex, err := db.GetEngine(ctx).
+		Where("run_id = ?", job.RunID).
+		And(builder.Lt{"id": job.ID}).
+		Count(&ActionRunJob{})
 	if err != nil {
 		return "", err
-	}
-	jobIndex := -1
-	for i, otherJob := range allJobs {
-		if job.ID == otherJob.ID {
-			jobIndex = i
-			break
-		}
-	}
-	if jobIndex == -1 {
-		return "", fmt.Errorf("action_run_job: unable to find job on run: %d", job.ID)
 	}
 
 	attempt := job.Attempt
