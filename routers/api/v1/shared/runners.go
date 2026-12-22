@@ -65,17 +65,30 @@ func GetActionRunJobs(ctx *context.APIContext, ownerID, repoID int64) {
 		return
 	}
 
-	var res []*structs.ActionRunJob
+	var matched actions_model.ActionJobList
 	for _, job := range jobs {
 		if len(labels) == 0 || labels[0] == "" && len(job.RunsOn) == 0 || job.ItRunsOn(labels) {
-			convertedJob, err := convert.ToActionRunJob(ctx, job, nil)
-			if err != nil {
-				ctx.Error(http.StatusInternalServerError, "ToActionRunJob", err)
-				return
-			}
-
-			res = append(res, convertedJob)
+			matched = append(matched, job)
 		}
+	}
+
+	// Load the runs (and their repositories) of all matched jobs in one round
+	// of queries. ToActionRunJob needs them for the job's HTML URL, and doing
+	// it per job made this endpoint issue a query per job plus one per run.
+	if err := matched.LoadAttributes(ctx, true); err != nil {
+		ctx.Error(http.StatusInternalServerError, "LoadAttributes", err)
+		return
+	}
+
+	var res []*structs.ActionRunJob
+	for _, job := range matched {
+		convertedJob, err := convert.ToActionRunJob(ctx, job, nil)
+		if err != nil {
+			ctx.Error(http.StatusInternalServerError, "ToActionRunJob", err)
+			return
+		}
+
+		res = append(res, convertedJob)
 	}
 
 	ctx.JSON(http.StatusOK, res)
